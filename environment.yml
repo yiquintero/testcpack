@@ -1,0 +1,6 @@
+name: testcpack
+channels:
+  - conda-forge
+dependencies:
+  - cmake
+  - nsis
