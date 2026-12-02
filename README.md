@@ -5,6 +5,7 @@ cd testcpack
 
 # Install dependencies
 conda env create -f environment.yml
+conda activate testcpack
 
 # If workking on Windows:
 # conda install nsis
