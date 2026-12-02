@@ -1,12 +1,8 @@
 #include <iostream>
-#include <conio.h>
 
 int main() {
-    std::cout << "Hello, World!\n\n";
-    std::cout << "Press any key to exit...";
-    
-    // Waits for a single keypress without requiring Enter
-    _getch(); 
-    
+    std::cout << "Hello, World!\n";
+    std::cout << "Press Enter to exit...";
+    std::cin.get();
     return 0;
 }

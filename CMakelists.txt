@@ -9,37 +9,45 @@ add_executable(HelloWorld main.cpp)
 # 1. Define what gets installed (must use a relative path for CPack)
 install(TARGETS HelloWorld RUNTIME DESTINATION bin)
 
-# 2. Bundle MSVC runtime DLLs (vcruntime140.dll, etc.) so it runs on other PCs
+# 2. Bundle runtime libraries (MSVC DLLs on Windows; no-op on macOS unless configured)
 include(InstallRequiredSystemLibraries)
 
-# 3. Configure CPack and NSIS
-set(CPACK_GENERATOR "NSIS")
+# 3. Common CPack metadata
 set(CPACK_PACKAGE_NAME "HelloWorld")
 set(CPACK_PACKAGE_VENDOR "Your Name or Company")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "A simple Hello World C++ application")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "HelloWorld")
 
-# NSIS-specific Windows integration
-set(CPACK_NSIS_DISPLAY_NAME "HelloWorld")
-set(CPACK_NSIS_PACKAGE_NAME "HelloWorld")
-set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
-set(CPACK_NSIS_MODIFY_PATH ON) # Optional: lets users add 'bin' to system PATH
+# 4. Platform-specific installer configuration
+if(WIN32)
+    set(CPACK_GENERATOR "NSIS")
 
-# Create Start Menu shortcut (CPack looks inside 'bin' by default)
-set(CPACK_PACKAGE_EXECUTABLES "HelloWorld" "Hello World")
+    # NSIS-specific Windows integration
+    set(CPACK_NSIS_DISPLAY_NAME "HelloWorld")
+    set(CPACK_NSIS_PACKAGE_NAME "HelloWorld")
+    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+    set(CPACK_NSIS_MODIFY_PATH ON)
+    set(CPACK_PACKAGE_EXECUTABLES "HelloWorld" "Hello World")
 
-# Fix path to NSIS
-if(DEFINED ENV{CONDA_PREFIX})
-    find_program(NSIS_EXEC makensis
-        HINTS
-            "$ENV{CONDA_PREFIX}/NSIS"
-            "$ENV{CONDA_PREFIX}/Library/bin"
-            "$ENV{CONDA_PREFIX}/bin"
-    )
-    if(NSIS_EXEC)
-        set(CPACK_NSIS_EXECUTABLE "${NSIS_EXEC}")
+    # Locate Conda's NSIS on Windows
+    if(DEFINED ENV{CONDA_PREFIX})
+        find_program(NSIS_EXEC makensis
+            HINTS
+                "$ENV{CONDA_PREFIX}/NSIS"
+                "$ENV{CONDA_PREFIX}/NSIS/Bin"
+                "$ENV{CONDA_PREFIX}/Library/bin"
+        )
+        if(NSIS_EXEC)
+            set(CPACK_NSIS_EXECUTABLE "${NSIS_EXEC}")
+        endif()
     endif()
+
+elseif(APPLE)
+    # DragNDrop creates a .dmg; use "productbuild" if you prefer a .pkg wizard
+    set(CPACK_GENERATOR "DragNDrop")
+    set(CPACK_DMG_FORMAT "UDZO")
+    set(CPACK_DMG_VOLUME_NAME "${CPACK_PACKAGE_NAME}")
 endif()
 
 # Must be included LAST after all CPACK_* variables are set
