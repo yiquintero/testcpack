@@ -26,6 +26,12 @@ set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "A simple Hello World C++ application")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "HelloWorld")
 
+# Copy LICENSE to LICENSE.txt in the build directory (CPack requires .txt or .rtf)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt" COPYONLY)
+    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt")
+endif()
+
 # 4. Platform-specific installer configuration
 if(WIN32)
     set(CPACK_GENERATOR "NSIS")
@@ -53,6 +59,7 @@ elseif(APPLE AND BUILD_MACOS_BUNDLE)
     set(CPACK_DMG_FORMAT "UDZO")
     set(CPACK_DMG_VOLUME_NAME "${CPACK_PACKAGE_NAME}")
     set(CPACK_BUNDLE_NAME "${CPACK_PACKAGE_NAME}")
+    set(CPACK_DMG_SLA_USE_RESOURCE_FILE_LICENSE ON)
 
     # Optional: Set bundle metadata (automatically populates Info.plist)
     set_target_properties(HelloWorld PROPERTIES
