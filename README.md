@@ -12,7 +12,7 @@ conda env create -f environment.yml
 # Build the app
 mkdir build
 cd build
-cmake ..
+cmake .. -DCMAKE_BUILD_TYPE=RELEASE -DBUILD_MACOS_BUNDLE=ON
 cmake --build . --config Release
 
 # Create installer
