@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
 
-# HelloWorld version
 set(VERSION_MAJOR 3)
 set(VERSION_MINOR 2)
 set(VERSION_PATCH 1)
@@ -13,16 +12,18 @@ project(HelloWorld
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Define a user-configurable option (defaults to OFF)
 option(BUILD_MACOS_BUNDLE "Build as a macOS .app bundle and configure CPack installer" OFF)
 
-# 1. Define what gets installed
+# 1. Define targets and installation rules
 if(APPLE AND BUILD_MACOS_BUNDLE)
     add_executable(HelloWorld MACOSX_BUNDLE main.cpp)
-    install(TARGETS HelloWorld BUNDLE DESTINATION .)
+    add_executable(Gilmore MACOSX_BUNDLE lorelai.cpp)
+    install(TARGETS HelloWorld BUNDLE DESTINATION . COMPONENT HelloWorld)
+    install(TARGETS Gilmore BUNDLE DESTINATION . COMPONENT Gilmore)
 else()
     add_executable(HelloWorld main.cpp)
-    install(TARGETS HelloWorld RUNTIME DESTINATION bin)
+    add_executable(Gilmore lorelai.cpp)
+    install(TARGETS HelloWorld Gilmore RUNTIME DESTINATION bin)
 endif()
 
 # 2. Bundle runtime libraries
@@ -31,13 +32,12 @@ include(InstallRequiredSystemLibraries)
 # 3. Common CPack metadata
 set(CPACK_PACKAGE_NAME "HelloWorld")
 set(CPACK_PACKAGE_VENDOR "Your Name or Company")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "A simple Hello World C++ application")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "HelloWorld and Gilmore C++ applications")
 set(CPACK_PACKAGE_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
 set(CPACK_PACKAGE_VERSION_MINOR "${PROJECT_VERSION_MINOR}")
 set(CPACK_PACKAGE_VERSION_PATCH "${PROJECT_VERSION_PATCH}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "HelloWorld")
 
-# Copy LICENSE to LICENSE.txt in the build directory (CPack requires .txt or .rtf)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
     configure_file("${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt" COPYONLY)
     set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_BINARY_DIR}/LICENSE.txt")
@@ -51,7 +51,12 @@ if(WIN32)
     set(CPACK_NSIS_PACKAGE_NAME "HelloWorld")
     set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
     set(CPACK_NSIS_MODIFY_PATH ON)
-    set(CPACK_PACKAGE_EXECUTABLES "HelloWorld" "Hello World")
+    
+    # Pairs of "executable_name" "Start Menu Shortcut Label"
+    set(CPACK_PACKAGE_EXECUTABLES
+        "HelloWorld" "Hello World"
+        "Gilmore" "Gilmore"
+    )
 
     if(DEFINED ENV{CONDA_PREFIX})
         find_program(NSIS_EXEC makensis
@@ -68,18 +73,25 @@ if(WIN32)
 elseif(APPLE AND BUILD_MACOS_BUNDLE)
     set(CPACK_GENERATOR "DragNDrop")
     set(CPACK_DMG_FORMAT "UDZO")
-    set(CPACK_DMG_VOLUME_NAME "${CPACK_PACKAGE_NAME}")
-    set(CPACK_BUNDLE_NAME "${CPACK_PACKAGE_NAME}")
     set(CPACK_DMG_SLA_USE_RESOURCE_FILE_LICENSE ON)
+    
+    # Enable component-based packaging ONLY on macOS
+    set(CPACK_COMPONENTS_ALL HelloWorld Gilmore)
+    set(CPACK_COMPONENTS_GROUPING IGNORE)
 
-    # Optional: Set bundle metadata (automatically populates Info.plist)
     set_target_properties(HelloWorld PROPERTIES
         MACOSX_BUNDLE_BUNDLE_NAME "HelloWorld"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.yourcompany.helloworld"
     )
+
+    set_target_properties(Gilmore PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "Gilmore"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.yourcompany.gilmore"
+    )
 endif()
 
-# Must be included LAST after all CPACK_* variables are set
 include(CPack)
