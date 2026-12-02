@@ -29,5 +29,18 @@ set(CPACK_NSIS_MODIFY_PATH ON) # Optional: lets users add 'bin' to system PATH
 # Create Start Menu shortcut (CPack looks inside 'bin' by default)
 set(CPACK_PACKAGE_EXECUTABLES "HelloWorld" "Hello World")
 
+# Fix path to NSIS
+if(DEFINED ENV{CONDA_PREFIX})
+    find_program(NSIS_EXEC makensis
+        HINTS
+            "$ENV{CONDA_PREFIX}/NSIS"
+            "$ENV{CONDA_PREFIX}/Library/bin"
+            "$ENV{CONDA_PREFIX}/bin"
+    )
+    if(NSIS_EXEC)
+        set(CPACK_NSIS_EXECUTABLE "${NSIS_EXEC}")
+    endif()
+endif()
+
 # Must be included LAST after all CPACK_* variables are set
 include(CPack)
